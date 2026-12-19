@@ -1,0 +1,1138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SiteGuard | Website Health Checker</title>
+
+    <style>
+        :root {
+            --background: #0b1120;
+            --surface: #151f32;
+            --surface-light: #1b2940;
+            --border: #263750;
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            padding: 35px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            font-size: 27px;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: var(--primary-hover);
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .input-label {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface-light);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+            padding: 13px 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .secondary-btn {
+            background: #25344d;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .secondary-btn:hover:not(:disabled) {
+            background: #334766;
+        }
+
+        .ai-btn {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: white;
+        }
+
+        .ai-btn:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .status-message {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .status-message.info {
+            display: block;
+            background: rgba(99, 102, 241, 0.12);
+            color: #a5b4fc;
+        }
+
+        .status-message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+        }
+
+        .status-message.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.12);
+            color: #86efac;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.visible {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .result-card {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .result-value {
+            font-size: 21px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .result-value.small {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .green {
+            color: var(--success);
+        }
+
+        .red {
+            color: var(--danger);
+        }
+
+        .yellow {
+            color: var(--warning);
+        }
+
+        .details {
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 160px minmax(0, 1fr);
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--muted);
+        }
+
+        .detail-value {
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .ai-section {
+            display: none;
+        }
+
+        .ai-section.visible {
+            display: block;
+        }
+
+        .ai-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .ai-heading h2 {
+            font-size: 18px;
+        }
+
+        .sparkle {
+            color: #a78bfa;
+            font-size: 22px;
+        }
+
+        .ai-content {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-placeholder {
+            color: var(--muted);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 7px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 700px) {
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .input-group button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 450px) {
+            body {
+                padding: 25px 12px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+
+            header h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">🛡</div>
+
+        <h1>Site<span>Guard</span></h1>
+
+        <p>
+            Website Health Checker and AI-Powered Analysis
+            <br>
+            Monitor website availability, response time and HTTP status.
+        </p>
+    </header>
+
+    <!-- WEBSITE INPUT -->
+
+    <section class="panel">
+
+        <h2 class="section-title">Website Health Check</h2>
+
+        <label class="input-label" for="websiteUrl">
+            Enter Website URL
+        </label>
+
+        <div class="input-group">
+
+            <input
+                type="url"
+                id="websiteUrl"
+                placeholder="https://example.com"
+                autocomplete="url"
+            >
+
+            <button
+                class="primary-btn"
+                id="checkBtn"
+                onclick="checkWebsite()"
+            >
+                Check Website
+            </button>
+
+        </div>
+
+        <div class="button-group">
+
+            <button
+                class="ai-btn"
+                id="aiBtn"
+                onclick="generateAIAnalysis()"
+                disabled
+            >
+                ✦ Generate AI Analysis
+            </button>
+
+            <button
+                class="secondary-btn"
+                id="clearBtn"
+                onclick="clearResults()"
+            >
+                Clear Results
+            </button>
+
+        </div>
+
+        <div
+            class="status-message"
+            id="statusMessage"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+    </section>
+
+    <!-- WEBSITE RESULTS -->
+
+    <section class="panel results-section" id="resultsSection">
+
+        <h2 class="section-title">Website Health Report</h2>
+
+        <div class="results-grid">
+
+            <div class="result-card">
+                <div class="result-label">Reachability</div>
+                <div class="result-value" id="reachability">--</div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-label">HTTP Status</div>
+                <div class="result-value" id="httpStatus">--</div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-label">Response Time</div>
+                <div class="result-value" id="responseTime">--</div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-label">Cache Status</div>
+                <div class="result-value" id="cacheStatus">--</div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-label">Server</div>
+                <div class="result-value small" id="serverName">--</div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-label">Final URL</div>
+                <div class="result-value small" id="finalUrlCard">--</div>
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <h3 class="section-title">Detailed Information</h3>
+
+            <div class="detail-row">
+                <div class="detail-label">Received URL</div>
+                <div class="detail-value" id="receivedUrl">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Final URL</div>
+                <div class="detail-value" id="finalUrl">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Reachable</div>
+                <div class="detail-value" id="reachableDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">HTTP Status Code</div>
+                <div class="detail-value" id="statusCodeDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Response Time</div>
+                <div class="detail-value" id="responseTimeDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Server</div>
+                <div class="detail-value" id="serverDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Reason / Error</div>
+                <div class="detail-value" id="reasonDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Cache Information</div>
+                <div class="detail-value" id="cacheDetail">--</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">Timestamp (UTC)</div>
+                <div class="detail-value" id="timestampDetail">--</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- AI ANALYSIS -->
+
+    <section class="panel ai-section" id="aiSection">
+
+        <div class="ai-heading">
+
+            <span class="sparkle">✦</span>
+
+            <h2>AI Analysis</h2>
+
+        </div>
+
+        <div
+            class="ai-content"
+            id="aiContent"
+            aria-live="polite"
+        >
+            <span class="ai-placeholder">
+                Generate an AI analysis after checking a website.
+            </span>
+        </div>
+
+    </section>
+
+    <footer>
+        SiteGuard | Website Health Monitoring System
+    </footer>
+
+</div>
+
+<script>
+
+    // --------------------------------------------------
+    // APPLICATION STATE
+    // --------------------------------------------------
+
+    let latestCheck = null;
+
+    // Every new check or clear operation increments this.
+    // Older asynchronous responses cannot update the UI.
+    let checkVersion = 0;
+
+    // Every new AI request or clear operation increments this.
+    let aiVersion = 0;
+
+    let aiController = null;
+
+    let isChecking = false;
+    let isGeneratingAI = false;
+
+
+    // --------------------------------------------------
+    // DOM ELEMENTS
+    // --------------------------------------------------
+
+    const websiteUrl = document.getElementById("websiteUrl");
+
+    const checkBtn = document.getElementById("checkBtn");
+    const aiBtn = document.getElementById("aiBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const statusMessage = document.getElementById("statusMessage");
+
+    const resultsSection = document.getElementById("resultsSection");
+
+    const aiSection = document.getElementById("aiSection");
+    const aiContent = document.getElementById("aiContent");
+
+
+    // --------------------------------------------------
+    // STATUS MESSAGE
+    // --------------------------------------------------
+
+    function showMessage(message, type = "info") {
+
+        statusMessage.textContent = message;
+
+        statusMessage.className = "status-message " + type;
+
+    }
+
+    function clearMessage() {
+
+        statusMessage.textContent = "";
+
+        statusMessage.className = "status-message";
+
+    }
+
+
+    // --------------------------------------------------
+    // BUTTON STATES
+    // --------------------------------------------------
+
+    function updateButtons() {
+
+        checkBtn.disabled = isChecking;
+
+        aiBtn.disabled = !latestCheck || isGeneratingAI;
+
+        clearBtn.disabled = false;
+
+        checkBtn.innerHTML = isChecking
+            ? '<span class="loading"></span>Checking...'
+            : "Check Website";
+
+        aiBtn.innerHTML = isGeneratingAI
+            ? '<span class="loading"></span>Generating...'
+            : "✦ Generate AI Analysis";
+
+    }
+
+
+    // --------------------------------------------------
+    // RESET AI OUTPUT
+    // --------------------------------------------------
+
+    function resetAI() {
+
+        aiContent.textContent =
+            "Generate an AI analysis after checking a website.";
+
+        aiContent.classList.add("ai-placeholder");
+
+        aiSection.classList.remove("visible");
+
+    }
+
+
+    // --------------------------------------------------
+    // WEBSITE CHECK
+    // --------------------------------------------------
+
+    async function checkWebsite() {
+
+        const url = websiteUrl.value.trim();
+
+        if (!url) {
+
+            showMessage("Please enter a website URL.", "error");
+
+            websiteUrl.focus();
+
+            return;
+        }
+
+        let parsedUrl;
+
+        try {
+
+            parsedUrl = new URL(url);
+
+            if (
+                parsedUrl.protocol !== "http:" &&
+                parsedUrl.protocol !== "https:"
+            ) {
+                throw new Error("Invalid protocol");
+            }
+
+        } catch {
+
+            showMessage(
+                "Please enter a valid HTTP or HTTPS URL.",
+                "error"
+            );
+
+            return;
+        }
+
+        // New check invalidates all older check and AI responses.
+        const currentCheckVersion = ++checkVersion;
+
+        ++aiVersion;
+
+        // Stop waiting for the previous AI response in this browser.
+        if (aiController) {
+
+            aiController.abort();
+
+            aiController = null;
+
+        }
+
+        isGeneratingAI = false;
+
+        isChecking = true;
+
+        latestCheck = null;
+
+        resetAI();
+
+        resultsSection.classList.remove("visible");
+
+        clearMessage();
+
+        updateButtons();
+
+        try {
+
+            const response = await fetch(
+                "/check?url=" + encodeURIComponent(url)
+            );
+
+            const data = await response.json();
+
+            // Ignore a response belonging to an older check.
+            if (currentCheckVersion !== checkVersion) {
+
+                return;
+
+            }
+
+            if (!response.ok) {
+
+                showMessage(
+                    data.reason || "Website check failed.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            // Store an immutable snapshot of the exact check result.
+            latestCheck = Object.freeze({ ...data });
+
+            displayResults(latestCheck);
+
+            resultsSection.classList.add("visible");
+
+            showMessage(
+                "Website check completed successfully.",
+                "success"
+            );
+
+        } catch (error) {
+
+            if (currentCheckVersion === checkVersion) {
+
+                showMessage(
+                    "Unable to connect to the SiteGuard backend: " +
+                    error.message,
+                    "error"
+                );
+
+            }
+
+        } finally {
+
+            if (currentCheckVersion === checkVersion) {
+
+                isChecking = false;
+
+                updateButtons();
+
+            }
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // DISPLAY WEBSITE RESULTS
+    // --------------------------------------------------
+
+    function displayResults(data) {
+
+        const reachability = document.getElementById("reachability");
+
+        reachability.textContent = data.reachable
+            ? "Reachable"
+            : "Unreachable";
+
+        reachability.className = data.reachable
+            ? "result-value green"
+            : "result-value red";
+
+
+        const httpStatus = document.getElementById("httpStatus");
+
+        httpStatus.textContent =
+            data.status_code !== null
+                ? data.status_code
+                : "N/A";
+
+        httpStatus.className =
+            "result-value " +
+            (
+                data.status_code >= 200 &&
+                data.status_code < 300
+                    ? "green"
+                    : "yellow"
+            );
+
+
+        document.getElementById("responseTime").textContent =
+            data.response_time_ms + " ms";
+
+
+        const cacheStatus = document.getElementById("cacheStatus");
+
+        cacheStatus.textContent = data.cached
+            ? "HIT"
+            : "MISS";
+
+        cacheStatus.className = data.cached
+            ? "result-value green"
+            : "result-value yellow";
+
+
+        document.getElementById("serverName").textContent =
+            data.server || "Not available";
+
+
+        document.getElementById("finalUrlCard").textContent =
+            data.final_url || "N/A";
+
+
+        // Detailed information.
+
+        document.getElementById("receivedUrl").textContent =
+            data.received_url || "N/A";
+
+        document.getElementById("finalUrl").textContent =
+            data.final_url || "N/A";
+
+        document.getElementById("reachableDetail").textContent =
+            String(data.reachable);
+
+        document.getElementById("statusCodeDetail").textContent =
+            data.status_code !== null
+                ? data.status_code
+                : "Not available";
+
+        document.getElementById("responseTimeDetail").textContent =
+            data.response_time_ms + " ms";
+
+        document.getElementById("serverDetail").textContent =
+            data.server || "Not provided";
+
+        document.getElementById("reasonDetail").textContent =
+            data.reason || "No error reported";
+
+        document.getElementById("cacheDetail").textContent =
+            data.cached
+                ? "Cache HIT - Original result retrieved from the 60-second cache."
+                : "Cache MISS - Fresh website request performed. Result stored for 60 seconds.";
+
+        document.getElementById("timestampDetail").textContent =
+            data.timestamp_utc || "N/A";
+
+    }
+
+
+    // --------------------------------------------------
+    // AI ANALYSIS
+    // --------------------------------------------------
+
+    async function generateAIAnalysis() {
+
+        if (!latestCheck) {
+
+            showMessage(
+                "Please check a website before generating AI analysis.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (isGeneratingAI) {
+
+            return;
+
+        }
+
+        // Capture the exact check data at the time of the request.
+        const checkSnapshot = Object.freeze({
+            ...latestCheck
+        });
+
+        // Identify the check to which this AI request belongs.
+        const associatedCheckVersion = checkVersion;
+
+        // Identify this particular AI request.
+        const currentAiVersion = ++aiVersion;
+
+        // Abort the previous browser-side request if any.
+        if (aiController) {
+
+            aiController.abort();
+
+        }
+
+        aiController = new AbortController();
+
+        const controller = aiController;
+
+        isGeneratingAI = true;
+
+        aiSection.classList.add("visible");
+
+        aiContent.textContent =
+            "Generating AI analysis. Please wait...";
+
+        aiContent.classList.add("ai-placeholder");
+
+        showMessage(
+            "AI analysis is being generated...",
+            "info"
+        );
+
+        updateButtons();
+
+        try {
+
+            const response = await fetch("/analyze", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    check: checkSnapshot
+                }),
+
+                signal: controller.signal
+
+            });
+
+            const data = await response.json();
+
+            // Prevent stale AI results from updating the page.
+            if (
+                currentAiVersion !== aiVersion ||
+                associatedCheckVersion !== checkVersion
+            ) {
+
+                return;
+
+            }
+
+            if (!response.ok) {
+
+                throw new Error(
+                    typeof data === "string"
+                        ? data
+                        : data.error || "AI analysis failed."
+                );
+
+            }
+
+            if (!data.explanation) {
+
+                throw new Error(
+                    "The AI response did not contain an explanation."
+                );
+
+            }
+
+            aiContent.textContent = data.explanation;
+
+            aiContent.classList.remove("ai-placeholder");
+
+            showMessage(
+                "AI analysis completed successfully.",
+                "success"
+            );
+
+        } catch (error) {
+
+            // Aborted or outdated requests must not display errors.
+            if (
+                currentAiVersion !== aiVersion ||
+                associatedCheckVersion !== checkVersion
+            ) {
+
+                return;
+
+            }
+
+            if (error.name === "AbortError") {
+
+                return;
+
+            }
+
+            aiContent.textContent =
+                "AI analysis failed: " + error.message;
+
+            aiContent.classList.remove("ai-placeholder");
+
+            showMessage(
+                "Unable to generate AI analysis.",
+                "error"
+            );
+
+        } finally {
+
+            // Only the current AI request can update loading state.
+            if (
+                currentAiVersion === aiVersion &&
+                associatedCheckVersion === checkVersion
+            ) {
+
+                isGeneratingAI = false;
+
+                if (aiController === controller) {
+
+                    aiController = null;
+
+                }
+
+                updateButtons();
+
+            }
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // CLEAR RESULTS
+    // --------------------------------------------------
+
+    function clearResults() {
+
+        // Invalidate every pending asynchronous operation.
+        ++checkVersion;
+
+        ++aiVersion;
+
+        // Abort any browser-side AI request.
+        if (aiController) {
+
+            aiController.abort();
+
+            aiController = null;
+
+        }
+
+        latestCheck = null;
+
+        isChecking = false;
+
+        isGeneratingAI = false;
+
+        websiteUrl.value = "";
+
+        resultsSection.classList.remove("visible");
+
+        resetAI();
+
+        clearMessage();
+
+        updateButtons();
+
+    }
+
+
+    // --------------------------------------------------
+    // ENTER KEY SUPPORT
+    // --------------------------------------------------
+
+    websiteUrl.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            checkWebsite();
+
+        }
+
+    });
+
+
+    // --------------------------------------------------
+    // INITIALIZE
+    // --------------------------------------------------
+
+    updateButtons();
+
+</script>
+
+</body>
+</html>
