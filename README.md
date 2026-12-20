@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://involvement-gerald-humidity-icons.trycloudflare.com
+**Live Application:** https://explain-republican-ranks-andreas.trycloudflare.com 
 
 **Backend:** Rust + Axum
 
