@@ -2100,6 +2100,7 @@ dependencies = [
  "moka",
  "reqwest",
  "serde",
+ "serde_json",
  "tokio",
  "tower_governor",
  "url",

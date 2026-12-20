@@ -12,3 +12,4 @@ url = "2.5.9"
 moka = { version = "0.12.16", features = ["future"] }
 tower_governor = "0.8.0"
 chrono = "0.4.46"
+serde_json = "1.0.157"

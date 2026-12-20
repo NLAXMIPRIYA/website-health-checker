@@ -1,6 +1,6 @@
 
 use axum::{
-    extract::{Query, State},
+extract::{ConnectInfo, Query, State},
     http::StatusCode,
     response::Html,
     routing::{get, post},
@@ -9,12 +9,14 @@ use axum::{
 use chrono::Utc;
 use moka::future::Cache;
 use reqwest::header::{LOCATION, SERVER};
-use serde::{Deserialize, Serialize};
 use std::{
+    collections::HashMap,
     net::{IpAddr, SocketAddr},
     sync::Arc,
     time::{Duration, Instant},
 };
+
+use serde::{Deserialize, Serialize};
 use tokio::sync::{Mutex, Semaphore};
 
 // --------------------------------------------------
@@ -35,23 +37,27 @@ async fn main() {
             tokens: 30.0,
             last_refill: Instant::now(),
         })),
+ip_rate_limiter: Arc::new(Mutex::new(HashMap::new())),
     };
 
-    let app = Router::new()
-        .route("/", get(home))
-        .route("/check", get(check_website))
-        .route("/analyze", post(analyze_website))
-        .with_state(state);
-
+let app = Router::new()
+    .route("/", get(home))
+    .route("/check", get(check_website))
+    .route("/analyze", post(analyze_website))
+    .route("/status", get(status_api))
+    .route("/health", get(health_api))
+    .with_state(state);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
         .await
         .expect("Failed to bind server");
 
     println!("SiteGuard running at http://127.0.0.1:3000");
-
-    axum::serve(listener, app)
-        .await
-        .expect("Server failed");
+axum::serve(
+    listener,
+    app.into_make_service_with_connect_info::<SocketAddr>(),
+)
+.await
+.expect("Server failed");
 }
 
 // --------------------------------------------------
@@ -63,6 +69,7 @@ struct AppState {
     cache: Cache<String, CheckResponse>,
     semaphore: Arc<Semaphore>,
     rate_limiter: Arc<Mutex<TokenBucket>>,
+ip_rate_limiter: Arc<Mutex<HashMap<IpAddr, TokenBucket>>>,
 }
 
 struct TokenBucket {
@@ -77,6 +84,27 @@ async fn allow_request(state: &AppState) -> bool {
 
     // Refill at 2 tokens per second.
     bucket.tokens = (bucket.tokens + elapsed * 2.0).min(30.0);
+    bucket.last_refill = Instant::now();
+
+    if bucket.tokens >= 1.0 {
+        bucket.tokens -= 1.0;
+        true
+    } else {
+        false
+    }
+}
+async fn allow_ip_request(state: &AppState, ip: IpAddr) -> bool {
+    let mut limiters = state.ip_rate_limiter.lock().await;
+
+    let bucket = limiters.entry(ip).or_insert(TokenBucket {
+        tokens: 30.0,
+        last_refill: Instant::now(),
+    });
+
+    let elapsed = bucket.last_refill.elapsed().as_secs_f64();
+
+    // Refill at 0.5 tokens per second = 30 requests per minute.
+    bucket.tokens = (bucket.tokens + elapsed * 0.5).min(30.0);
     bucket.last_refill = Instant::now();
 
     if bucket.tokens >= 1.0 {
@@ -113,7 +141,28 @@ struct CheckResponse {
     cached: bool,
     timestamp_utc: String,
 }
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StatusApiResponse {
+    url: String,
+    reachable: bool,
+    status_code: Option<u16>,
+    response_time_ms: u128,
+    final_url: String,
+    server: Option<String>,
+    checked_at: String,
+    cached: bool,
 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reason: Option<String>,
+}
+
+
+#[derive(Serialize)]
+struct ApiError {
+    error: String,
+    message: String,
+}
 #[derive(Serialize)]
 struct AnalyzeResponse {
     explanation: String,
@@ -156,11 +205,184 @@ struct OllamaResponseMessage {
 async fn home() -> Html<&'static str> {
     Html(include_str!("../static/index.html"))
 }
-
+async fn health_api() -> Json<serde_json::Value> {
+    Json(serde_json::json!({
+        "status": "ok"
+    }))
+}
 // --------------------------------------------------
 // WEBSITE CHECKING API
 // --------------------------------------------------
+async fn status_api(
+    State(state): State<AppState>,
+    ConnectInfo(address): ConnectInfo<SocketAddr>,
+    Query(params): Query<CheckRequest>,
+) -> Result<Json<StatusApiResponse>, (StatusCode, Json<ApiError>)> {
 
+    let start = Instant::now();
+    let original_url = params.url.trim().to_string();
+
+    // Rate limit by client IP.
+    if !allow_ip_request(&state, address.ip()).await {
+        return Err((
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(ApiError {
+                error: "RATE_LIMITED".to_string(),
+                message: "30 requests per minute".to_string(),
+            }),
+        ));
+    }
+
+    // Validate URL format and reject literal private addresses.
+    if let Err(reason) = validate_url(&original_url) {
+
+        let blocked = reason.to_lowercase().contains("localhost")
+            || reason.to_lowercase().contains("private");
+
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ApiError {
+                error: if blocked {
+                    "BLOCKED_TARGET".to_string()
+                } else {
+                    "INVALID_URL".to_string()
+                },
+                message: if blocked {
+                    "Private and loopback addresses are not allowed".to_string()
+                } else {
+                    "Only http and https URLs are accepted".to_string()
+                },
+            }),
+        ));
+    }
+
+    // Return a cached result when available.
+    if let Some(mut cached) = state.cache.get(&original_url).await {
+        cached.cached = true;
+
+        return Ok(Json(convert_status_response(cached)));
+    }
+
+    // Limit concurrent checks to 20.
+    let _permit = state.semaphore.clone()
+        .acquire_owned()
+        .await
+        .map_err(|_| (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ApiError {
+                error: "SERVICE_UNAVAILABLE".to_string(),
+                message: "Website checker is unavailable".to_string(),
+            }),
+        ))?;
+
+    // Check cache again after waiting for a permit.
+    if let Some(mut cached) = state.cache.get(&original_url).await {
+        cached.cached = true;
+
+        return Ok(Json(convert_status_response(cached)));
+    }
+
+    // Perform the request with a five-second deadline.
+    let result = tokio::time::timeout(
+        Duration::from_secs(5),
+        fetch_with_safe_redirects(&original_url),
+    ).await;
+
+    let response_time = start.elapsed().as_millis();
+
+    let response = match result {
+
+        Ok(Ok((status, server, final_url))) => CheckResponse {
+            received_url: original_url.clone(),
+            final_url,
+            reachable: true,
+            status_code: Some(status),
+            server,
+            response_time_ms: response_time,
+            reason: None,
+            cached: false,
+            timestamp_utc: Utc::now().to_rfc3339(),
+        },
+
+        Ok(Err(reason)) => {
+
+            let lower_reason = reason.to_lowercase();
+
+            // DNS resolution can reveal a private destination.
+            if lower_reason.contains("private ip")
+                || lower_reason.contains("private address")
+                || lower_reason.contains("localhost")
+            {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ApiError {
+                        error: "BLOCKED_TARGET".to_string(),
+                        message: "Private and loopback addresses are not allowed".to_string(),
+                    }),
+                ));
+            }
+
+            // The HTTP client's own five-second timeout may fire
+            // before the outer timeout.
+            if lower_reason.contains("timed out")
+                || lower_reason.contains("timeout")
+            {
+                return Err((
+                    StatusCode::GATEWAY_TIMEOUT,
+                    Json(ApiError {
+                        error: "TIMEOUT".to_string(),
+                        message: "No response within 5 seconds".to_string(),
+                    }),
+                ));
+            }
+
+            // An unreachable website is still a valid health result.
+            CheckResponse {
+                received_url: original_url.clone(),
+                final_url: original_url.clone(),
+                reachable: false,
+                status_code: None,
+                server: None,
+                response_time_ms: response_time,
+                reason: Some(reason),
+                cached: false,
+                timestamp_utc: Utc::now().to_rfc3339(),
+            }
+        }
+
+        Err(_) => {
+            return Err((
+                StatusCode::GATEWAY_TIMEOUT,
+                Json(ApiError {
+                    error: "TIMEOUT".to_string(),
+                    message: "No response within 5 seconds".to_string(),
+                }),
+            ));
+        }
+    };
+
+    state.cache
+        .insert(original_url, response.clone())
+        .await;
+
+    Ok(Json(convert_status_response(response)))
+}
+fn convert_status_response(
+    check: CheckResponse,
+) -> StatusApiResponse {
+
+    StatusApiResponse {
+        url: check.received_url,
+        reachable: check.reachable,
+        status_code: check.status_code,
+        response_time_ms: check.response_time_ms,
+        final_url: check.final_url,
+        server: check.server,
+        checked_at: check.timestamp_utc,
+cached: check.cached,
+        reason: check.reason,
+    }
+}
 async fn check_website(
     State(state): State<AppState>,
     Query(params): Query<CheckRequest>,

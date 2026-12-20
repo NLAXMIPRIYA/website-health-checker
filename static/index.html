@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -375,6 +374,72 @@
                 font-size: 27px;
             }
         }
+
+        /* Quiet-luxury visual refresh */
+
+        .api-health { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:8px 12px; border:1px solid var(--border); border-radius:99px; background:rgba(255,255,255,.55); color:var(--muted); font-size:11px; }
+        .api-dot { width:7px; height:7px; border-radius:50%; background:#b6a06f; }
+        .api-health.online .api-dot { background:#66866b; box-shadow:0 0 0 3px rgba(102,134,107,.12); }
+        .api-health.offline .api-dot { background:#b85f55; }
+
+        :root {
+            --background: #f5f3ee;
+            --surface: #fffefa;
+            --surface-light: #f8f7f2;
+            --border: #e6e1d7;
+            --primary: #667b68;
+            --primary-hover: #526653;
+            --text: #292a25;
+            --muted: #77786f;
+            --success: #55765d;
+            --danger: #b85f55;
+            --warning: #a77b3e;
+        }
+        body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 48px 22px; }
+        .container { max-width: 1080px; }
+        header { text-align: left; margin: 0 auto 34px; max-width: 850px; }
+        .logo { width: 42px; height: 42px; border-radius: 13px; background: #e8eee6; color: #526653; font-size: 22px; margin-bottom: 22px; }
+        header h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 5vw, 54px); font-weight: 500; letter-spacing: -1.8px; margin-bottom: 12px; }
+        header h1 span { color: #718574; }
+        header p { max-width: 560px; font-size: 14px; }
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; box-shadow: 0 8px 30px rgba(48, 45, 35, .035); }
+        .section-title { font-size: 17px; font-weight: 650; letter-spacing: -.2px; }
+        input { background: #fff; border-color: var(--border); border-radius: 10px; color: var(--text); }
+        input:focus { border-color: #8da18d; box-shadow: 0 0 0 3px rgba(102,123,104,.10); }
+        button { border-radius: 10px; font-weight: 600; }
+        .primary-btn { background: #667b68; color: white; }
+        .primary-btn:hover:not(:disabled) { background: #526653; }
+        .secondary-btn { background: #f4f2ec; color: #45483f; border-color: #e5e1d7; }
+        .secondary-btn:hover:not(:disabled) { background: #ebe8df; }
+        .ai-btn { background: #e9eee7; color: #526653; border: 1px solid #dce5da; }
+        .ai-btn:hover:not(:disabled) { opacity: .85; }
+        .result-card, .ai-content { background: #faf9f5; border-color: var(--border); }
+        .result-value { font-weight: 650; }
+        .sparkle { color: #718574; }
+        .status-message.info { background: #eef2eb; color: #526653; }
+        .status-message.success { background: #edf3ed; color: #55765d; }
+        .status-message.error { background: #f8eeeb; color: #a6534b; }
+        .loading { border-color: rgba(255,255,255,.35); border-top-color: currentColor; }
+        .loadtest-intro { color: var(--muted); font-size: 13px; line-height: 1.7; margin: -7px 0 20px; max-width: 720px; }
+        .loadtest-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+        .loadtest-meta { color:var(--muted); font-size:12px; line-height:1.6; }
+        .loadtest-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:22px; }
+        .loadtest-stat { background:#faf9f5; border:1px solid var(--border); border-radius:12px; padding:16px; }
+        .loadtest-stat span { display:block; color:var(--muted); font-size:11px; margin-bottom:9px; }
+        .loadtest-stat strong { font-size:25px; font-weight:650; letter-spacing:-.7px; }
+        .loadtest-progress { height:8px; background:#ece9e1; border-radius:99px; overflow:hidden; margin:18px 0 10px; }
+        .loadtest-progress > div { height:100%; width:0; background:#718574; transition:width .2s ease; }
+        .loadtest-results { margin-top:20px; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+        .loadtest-results summary { cursor:pointer; padding:14px 16px; background:#faf9f5; font-size:13px; font-weight:600; }
+        .request-list { max-height:230px; overflow:auto; padding:8px 16px; }
+        .request-row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #efede7; font-size:12px; }
+        .request-row:last-child { border-bottom:0; }
+        .request-ok { color:var(--success); } .request-limited { color:var(--danger); } .request-other { color:var(--warning); }
+        .loadtest-note { margin-top:14px; color:var(--muted); font-size:12px; line-height:1.65; }
+        footer { color:#96958c; }
+        @media(max-width:700px) { .loadtest-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media(max-width:450px) { body { padding:28px 14px; } .panel { padding:20px; } header { text-align:left; } }
+
     </style>
 </head>
 
@@ -392,6 +457,10 @@
             <br>
             Monitor website availability, response time and HTTP status.
         </p>
+        <div class="api-health" id="apiHealth" aria-live="polite">
+            <span class="api-dot"></span>
+            <span id="apiHealthText">Checking API availability...</span>
+        </div>
     </header>
 
     <!-- WEBSITE INPUT -->
@@ -451,6 +520,39 @@
             aria-live="polite"
         ></div>
 
+    </section>
+
+
+    <!-- RATE LIMIT DEMONSTRATION -->
+    <section class="panel" id="loadTestPanel">
+        <h2 class="section-title">Traffic &amp; Rate Limit Demonstration</h2>
+        <p class="loadtest-intro">
+            Send a burst of 35 requests to the SiteGuard status API. The dashboard records the real HTTP
+            responses so you can see successful requests and rate-limited requests (HTTP 429).
+        </p>
+        <div class="loadtest-toolbar">
+            <div class="loadtest-meta">35 concurrent requests · Same API · No external target traffic</div>
+            <button class="primary-btn" id="loadTestBtn" type="button" onclick="runRateLimitDemo()">Run 35-request test</button>
+        </div>
+        <div class="loadtest-progress" aria-label="Test progress"><div id="loadTestProgress"></div></div>
+        <div class="loadtest-meta" id="loadTestStatus" role="status" aria-live="polite">Ready to run. Results will appear here.</div>
+        <div class="loadtest-stats" aria-live="polite">
+            <div class="loadtest-stat"><span>Requests sent</span><strong id="loadSent">0</strong></div>
+            <div class="loadtest-stat"><span>HTTP 200 · Accepted</span><strong class="green" id="loadAccepted">0</strong></div>
+            <div class="loadtest-stat"><span>HTTP 429 · Rate limited</span><strong class="red" id="loadLimited">0</strong></div>
+            <div class="loadtest-stat"><span>Other / Network errors</span><strong class="yellow" id="loadOther">0</strong></div>
+        </div>
+        <details class="loadtest-results">
+            <summary>View individual request results</summary>
+            <div class="request-list" id="loadRequestList">
+                <div class="loadtest-meta">No test has been run yet.</div>
+            </div>
+        </details>
+        <p class="loadtest-note">
+            Expected demonstration: with a full 30-token bucket, up to 30 requests can be accepted immediately
+            and the excess requests can receive HTTP 429. Actual counts depend on the rate limiter's current
+            token balance. Tokens refill over time; this is a real test, not simulated data.
+        </p>
     </section>
 
     <!-- WEBSITE RESULTS -->
@@ -1126,11 +1228,131 @@
     });
 
 
+
+
+    // --------------------------------------------------
+    // BACKEND HEALTH INDICATOR (/health)
+    // --------------------------------------------------
+
+    async function checkApiHealth() {
+        const badge = document.getElementById("apiHealth");
+        const label = document.getElementById("apiHealthText");
+
+        try {
+            const response = await fetch("/health", { cache: "no-store" });
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "ok") {
+                throw new Error("Health check returned an unexpected response.");
+            }
+
+            badge.classList.remove("offline");
+            badge.classList.add("online");
+            label.textContent = "API operational";
+        } catch (error) {
+            badge.classList.remove("online");
+            badge.classList.add("offline");
+            label.textContent = "API unavailable";
+        }
+    }
+
+    // --------------------------------------------------
+    // REAL RATE-LIMIT DEMONSTRATION (35 concurrent calls)
+    // --------------------------------------------------
+
+    let isLoadTestRunning = false;
+
+    async function runRateLimitDemo() {
+        if (isLoadTestRunning) return;
+
+        const button = document.getElementById("loadTestBtn");
+        const status = document.getElementById("loadTestStatus");
+        const progress = document.getElementById("loadTestProgress");
+        const list = document.getElementById("loadRequestList");
+        const total = 35;
+
+        isLoadTestRunning = true;
+        button.disabled = true;
+        button.textContent = "Running test...";
+        status.textContent = "Sending 35 requests concurrently to /status...";
+        progress.style.width = "0%";
+        list.replaceChildren();
+
+        let completed = 0;
+        let accepted = 0;
+        let limited = 0;
+        let other = 0;
+        const rows = [];
+
+        document.getElementById("loadSent").textContent = "0";
+        document.getElementById("loadAccepted").textContent = "0";
+        document.getElementById("loadLimited").textContent = "0";
+        document.getElementById("loadOther").textContent = "0";
+
+        const target = "https://example.com";
+        const requests = Array.from({ length: total }, async (_, index) => {
+            try {
+                const response = await fetch("/status?url=" + encodeURIComponent(target), {
+                    method: "GET",
+                    cache: "no-store"
+                });
+
+                if (response.status === 200) accepted++;
+                else if (response.status === 429) limited++;
+                else other++;
+
+                rows[index] = {
+                    number: index + 1,
+                    status: response.status,
+                    label: response.status === 200 ? "Accepted" :
+                           response.status === 429 ? "Rate limited" : "HTTP response"
+                };
+            } catch (error) {
+                other++;
+                rows[index] = {
+                    number: index + 1,
+                    status: "Network error",
+                    label: error.message || "Request failed"
+                };
+            } finally {
+                completed++;
+                document.getElementById("loadSent").textContent = completed;
+                document.getElementById("loadAccepted").textContent = accepted;
+                document.getElementById("loadLimited").textContent = limited;
+                document.getElementById("loadOther").textContent = other;
+                progress.style.width = (completed / total * 100) + "%";
+                status.textContent = `Completed ${completed} of ${total} requests...`;
+            }
+        });
+
+        await Promise.all(requests);
+
+        rows.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "request-row";
+            const name = document.createElement("span");
+            name.textContent = `Request ${String(item.number).padStart(2, "0")}`;
+            const result = document.createElement("strong");
+            result.textContent = `${item.status} · ${item.label}`;
+            result.className = item.status === 200 ? "request-ok" :
+                               item.status === 429 ? "request-limited" : "request-other";
+            row.append(name, result);
+            list.append(row);
+        });
+
+        status.textContent =
+            `Test complete: ${accepted} accepted, ${limited} rate-limited, ${other} other.`;
+        button.disabled = false;
+        button.textContent = "Run 35-request test again";
+        isLoadTestRunning = false;
+    }
+
     // --------------------------------------------------
     // INITIALIZE
     // --------------------------------------------------
 
     updateButtons();
+    checkApiHealth();
 
 </script>
 
