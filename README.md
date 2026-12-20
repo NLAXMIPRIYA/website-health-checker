@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://difficulty-emissions-tuner-vessel.trycloudflare.com/
+**Live Application:** https://involvement-gerald-humidity-icons.trycloudflare.com
 
 **Backend:** Rust + Axum
 
