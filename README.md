@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://homework-performs-corners-cabin.trycloudflare.com  
+**Live Application:** https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/ 
 
 **Backend:** Rust + Axum
 
@@ -871,15 +871,15 @@ The demonstration covers:
 
 **Public Application URL:**
 
-https://difficulty-emissions-tuner-vessel.trycloudflare.com/
+https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/
 
 **Health Endpoint:**
 
-https://difficulty-emissions-tuner-vessel.trycloudflare.com/health
+https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/health
 
 **Status Endpoint:**
 
-https://difficulty-emissions-tuner-vessel.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
+https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
 
 **Deployment Note:** The application is exposed through a Cloudflare Quick Tunnel. This is a temporary public URL and may change when the tunnel is restarted.
 
