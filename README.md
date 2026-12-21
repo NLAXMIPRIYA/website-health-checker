@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/ 
+**Live Application:** https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/
 
 **Backend:** Rust + Axum
 
