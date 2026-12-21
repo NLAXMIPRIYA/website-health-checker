@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/
+**Live Application:** https://naples-looking-employer-don.trycloudflare.com  
 
 **Backend:** Rust + Axum
 
@@ -871,15 +871,15 @@ The demonstration covers:
 
 **Public Application URL:**
 
-https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/
+https://naples-looking-employer-don.trycloudflare.com  
 
 **Health Endpoint:**
 
-https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/health
+https://naples-looking-employer-don.trycloudflare.com/health
 
 **Status Endpoint:**
 
-https://resolve-honolulu-dialogue-maintaining.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
+https://naples-looking-employer-don.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
 
 **Deployment Note:** The application is exposed through a Cloudflare Quick Tunnel. This is a temporary public URL and may change when the tunnel is restarted.
 
