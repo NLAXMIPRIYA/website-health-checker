@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://naples-looking-employer-don.trycloudflare.com  
+**Live Application:** https://context-cookbook-sublime-ratings.trycloudflare.com  
 
 **Backend:** Rust + Axum
 
@@ -871,15 +871,15 @@ The demonstration covers:
 
 **Public Application URL:**
 
-https://naples-looking-employer-don.trycloudflare.com  
+https://context-cookbook-sublime-ratings.trycloudflare.com  
 
 **Health Endpoint:**
 
-https://naples-looking-employer-don.trycloudflare.com/health
+https://context-cookbook-sublime-ratings.trycloudflare.com/health
 
 **Status Endpoint:**
 
-https://naples-looking-employer-don.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
+https://context-cookbook-sublime-ratings.trycloudflare.com/status?url=https%3A%2F%2Fexample.com
 
 **Deployment Note:** The application is exposed through a Cloudflare Quick Tunnel. This is a temporary public URL and may change when the tunnel is restarted.
 
