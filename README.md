@@ -8,7 +8,7 @@
 
 **GitHub Repository:** https://github.com/NLAXMIPRIYA/website-health-checker
 
-**Live Application:** https://context-cookbook-sublime-ratings.trycloudflare.com  
+**Live Application:** https://collar-translator-crucial-kinase.trycloudflare.com   
 
 **Backend:** Rust + Axum
 
@@ -151,7 +151,7 @@ The application exposes the following endpoints.
 **Public Endpoint:**
 
 ```text
-https://difficulty-emissions-tuner-vessel.trycloudflare.com/status
+https://collar-translator-crucial-kinase.trycloudflare.com/status
 ```
 
 **Request:**
@@ -198,7 +198,7 @@ GET /status?url=https://example.com
 **Public Endpoint:**
 
 ```text
-https://difficulty-emissions-tuner-vessel.trycloudflare.com/health
+https://collar-translator-crucial-kinase.trycloudflare.com/health
 ```
 
 **Expected Response:**
@@ -345,7 +345,7 @@ The following tests verify the API's functionality, security, performance, cachi
 **Testing Base URL:**
 
 ```text
-https://difficulty-emissions-tuner-vessel.trycloudflare.com
+https://collar-translator-crucial-kinase.trycloudflare.com 
 ```
 
 All commands below use the local backend. Replace `http://127.0.0.1:3000` with the public base URL when testing the deployed endpoint.
@@ -871,11 +871,11 @@ The demonstration covers:
 
 **Public Application URL:**
 
-https://context-cookbook-sublime-ratings.trycloudflare.com  
+https://collar-translator-crucial-kinase.trycloudflare.com 
 
 **Health Endpoint:**
 
-https://context-cookbook-sublime-ratings.trycloudflare.com/health
+https://collar-translator-crucial-kinase.trycloudflare.com/health
 
 **Status Endpoint:**
 
